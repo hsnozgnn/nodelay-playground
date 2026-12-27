@@ -15,7 +15,7 @@ const labels = {
     email: 'Öneriyi gönder',
     dm: 'Kopyala ve DM aç',
     copy: 'Metni kopyala',
-    note: 'Gönder düğmesi önerini FormSubmit üzerinden NoDelay’e e-posta olarak iletir.',
+    note: 'Önerin FormSubmit üzerinden iletilir. Gönderim ekranı ayrı sekmede açılır.',
     subject: 'NoDelay Playground önerisi',
     empty: 'Önce önerini yaz.',
     copied: 'Önerin kopyalandı.',
@@ -35,7 +35,7 @@ const labels = {
     email: 'Send suggestion',
     dm: 'Copy and open DM',
     copy: 'Copy suggestion',
-    note: 'Send delivers your suggestion to NoDelay by email through FormSubmit.',
+    note: 'Your suggestion goes to NoDelay through FormSubmit. The submission screen opens in a new tab.',
     subject: 'NoDelay Playground suggestion',
     empty: 'Write your suggestion first.',
     copied: 'Suggestion copied.',
@@ -60,7 +60,7 @@ function mountFeedback(section) {
         <h2 id="feedback-title">${t.title}</h2>
         <p>${t.intro}</p>
       </div>
-      <form class="fb-card" action="${feedbackEndpoint}" method="post">
+      <form class="fb-card" action="${feedbackEndpoint}" method="post" target="_blank" rel="noopener">
         <input type="hidden" name="_subject" value="${t.subject}">
         <input type="hidden" name="_url" value="https://hsnozgnn.github.io/nodelay-playground/#oneriler">
         <input type="text" name="_honey" tabindex="-1" hidden autocomplete="off">
