@@ -1,4 +1,5 @@
 const email = 'nodelaysoftware@gmail.com'
+const feedbackEndpoint = 'https://formsubmit.co/' + email
 const instagram = 'https://ig.me/m/nodelay.app'
 const limit = 600
 
@@ -11,17 +12,15 @@ const labels = {
     topics: ['Yeni özellik', 'Tasarım ve kullanım', 'Hata bildirimi', 'Diğer'],
     message: 'Önerin',
     placeholder: 'Şöyle bir şey olsa kullanırdım…',
-    email: 'E-posta taslağı aç',
+    email: 'Öneriyi gönder',
     dm: 'Kopyala ve DM aç',
     copy: 'Metni kopyala',
-    note: 'Form bir taslak hazırlar. Son gönderimi e-posta uygulamanda veya Instagram’da yaparsın.',
+    note: 'Gönder düğmesi önerini FormSubmit üzerinden NoDelay’e e-posta olarak iletir.',
     subject: 'NoDelay Playground önerisi',
     empty: 'Önce önerini yaz.',
     copied: 'Önerin kopyalandı.',
     dmCopied: 'Önerin kopyalandı. Instagram’da mesaja yapıştırabilirsin.',
-    mailReady: 'E-posta taslağında önerini kontrol edip gönderebilirsin.',
-    mailLong:
-      'Metin e-posta bağlantısı için uzun. Kopyalayıp açılan taslağa yapıştırabilirsin.',
+    sending: 'Gönderim doğrulaması açılıyor…',
     manual: 'Metni aşağıdan seçip kopyalayabilirsin.',
     manualLabel: 'Kopyalanacak öneri metni',
   },
@@ -33,17 +32,15 @@ const labels = {
     topics: ['Feature idea', 'Design and usability', 'Bug report', 'Other'],
     message: 'Your suggestion',
     placeholder: 'I’d love it if…',
-    email: 'Open email draft',
+    email: 'Send suggestion',
     dm: 'Copy and open DM',
     copy: 'Copy suggestion',
-    note: 'This form prepares a draft. You send it from your email app or Instagram.',
+    note: 'Send delivers your suggestion to NoDelay by email through FormSubmit.',
     subject: 'NoDelay Playground suggestion',
     empty: 'Write your suggestion first.',
     copied: 'Suggestion copied.',
     dmCopied: 'Suggestion copied. Paste it into your Instagram message.',
-    mailReady: 'Review the draft in your email app before sending.',
-    mailLong:
-      'The text is too long for an email link. Copy and paste it into the draft.',
+    sending: 'Opening submission verification…',
     manual: 'Select and copy the text below.',
     manualLabel: 'Suggestion text to copy',
   },
@@ -62,12 +59,11 @@ function mountFeedback(section) {
       <div class="fb-intro">
         <h2 id="feedback-title">${t.title}</h2>
         <p>${t.intro}</p>
-        <div class="fb-channels">
-          <a href="mailto:${email}">${email} <span aria-hidden="true">↗</span></a>
-          <a href="${instagram}" target="_blank" rel="noopener noreferrer">Instagram · @nodelay.app <span aria-hidden="true">↗</span></a>
-        </div>
       </div>
-      <form class="fb-card">
+      <form class="fb-card" action="${feedbackEndpoint}" method="post">
+        <input type="hidden" name="_subject" value="${t.subject}">
+        <input type="hidden" name="_url" value="https://hsnozgnn.github.io/nodelay-playground/#oneriler">
+        <input type="text" name="_honey" tabindex="-1" hidden autocomplete="off">
         <h3>${t.formTitle}</h3>
         <fieldset>
           <legend>${t.category}</legend>
@@ -76,7 +72,7 @@ function mountFeedback(section) {
               .map(
                 (topic, index) => `
               <label>
-                <input type="radio" name="topic" value="${index}" ${index === 0 ? 'checked' : ''}>
+                <input type="radio" name="topic" value="${topic}" ${index === 0 ? 'checked' : ''}>
                 <span>${topic}</span>
               </label>`,
               )
@@ -98,7 +94,6 @@ function mountFeedback(section) {
         </div>
         <p class="fb-status" role="status"></p>
         <textarea class="fb-manual" aria-label="${t.manualLabel}" rows="3" readonly hidden></textarea>
-        <a class="fb-email-link" hidden></a>
       </form>
     </div>
   `
@@ -107,13 +102,12 @@ function mountFeedback(section) {
   const count = section.querySelector('.fb-count')
   const status = section.querySelector('.fb-status')
   const manual = section.querySelector('.fb-manual')
-  const emailLink = section.querySelector('.fb-email-link')
 
   function draft() {
     const suggestion = message.value.trim()
     message.setCustomValidity(suggestion ? '' : t.empty)
     if (!form.reportValidity()) return
-    const topic = t.topics[Number(form.elements.topic.value)]
+    const topic = form.elements.topic.value
     return {
       subject: t.subject + ' — ' + topic,
       body: t.category + ': ' + topic + '\n\n' + suggestion,
@@ -150,19 +144,14 @@ function mountFeedback(section) {
   })
 
   form.addEventListener('submit', (event) => {
-    event.preventDefault()
     const value = draft()
-    if (!value) return
-    const subject =
-      'mailto:' + email + '?subject=' + encodeURIComponent(value.subject)
-    const address =
-      subject + '&body=' + encodeURIComponent(value.body.toWellFormed())
-    const fits = address.length <= 1800
-    manual.hidden = fits
-    if (!fits) showManual(value.body)
-    status.textContent = fits ? t.mailReady : t.mailLong
-    emailLink.href = fits ? address : subject
-    emailLink.click()
+    if (!value) {
+      event.preventDefault()
+      return
+    }
+    form.elements._subject.value = value.subject
+    message.value = message.value.trim()
+    status.textContent = t.sending
   })
 
   section.querySelector('.fb-dm').addEventListener('click', (event) => {
