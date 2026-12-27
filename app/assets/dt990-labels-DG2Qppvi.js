@@ -1,0 +1,1 @@
+var e=`/nodelay-playground/app/assets/dt990-labels-D1cxbfia.png`;export{e as default};

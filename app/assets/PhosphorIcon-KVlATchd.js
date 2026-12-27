@@ -1,0 +1,1 @@
+import{n as e}from"./IconBase.es-D5Bopmid.js";var t=e(),n=`bold`;function r({icon:e,size:r=20,weight:i=n,className:a,style:o}){return(0,t.jsx)(e,{"aria-hidden":`true`,focusable:`false`,"data-ui-icon":``,"data-icon-weight":i,size:r,weight:i,color:`currentColor`,className:a,style:o})}export{n,r as t};

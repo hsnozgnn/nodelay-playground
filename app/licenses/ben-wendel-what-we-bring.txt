@@ -1,0 +1,11 @@
+What We Bring album cover — Ben Wendel
+Author: Ben Wendel
+Source: https://commons.wikimedia.org/wiki/File:What_We_Bring_Album_Cover.jpg
+Original: https://upload.wikimedia.org/wikipedia/commons/a/a6/What_We_Bring_Album_Cover.jpg
+License: Creative Commons Attribution-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-sa/4.0/
+Copyright holder permission verified by Wikimedia Volunteer Response Team (VRT), as documented on the source page.
+Original JPEG is bundled unchanged at public/profile-preview/what-we-bring.jpg.
+SHA-1: 20f392c55f922b69ed1c19119b299f8948c35c3d
+The development preview crops the displayed image and adds a dark scrim through CSS; no modified image file is distributed.
+No affiliation, endorsement, Spotify integration or playback is implied.

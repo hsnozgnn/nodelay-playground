@@ -1,0 +1,1 @@
+var e=new URL(`dt990-labels-D1cxbfia.png`,import.meta.url).href;export{e as default};

@@ -1,0 +1,22 @@
+These marks identify software used by NoDelay. Trademarks belong to their respective owners. No endorsement is implied.
+
+React — https://svgl.app/library/react_light.svg
+TypeScript — https://svgl.app/library/typescript.svg
+Three.js — https://svgl.app/library/threejs-light.svg
+WebGL — https://svgl.app/library/webgl.svg
+Motion — https://svgl.app/library/motion.svg
+Tauri — https://svgl.app/library/tauri.svg
+Rust — https://svgl.app/library/rust.svg
+LiveKit — https://livekit.io/
+SQLite — https://svgl.app/library/sqlite.svg
+Docker — https://svgl.app/library/docker.svg
+Vite — https://svgl.app/library/vite.svg
+pnpm — https://svgl.app/library/pnpm.svg
+Playwright — https://svgl.app/library/playwright.svg
+Windows — https://svgl.app/library/windows.svg
+HTML5 — https://svgl.app/library/html5.svg
+CSS — https://svgl.app/library/css_old.svg
+JSON — https://svgl.app/library/json.svg
+ESLint — https://svgl.app/library/eslint-icon-light.svg
+Prettier — https://svgl.app/library/prettier-icon-light.svg
+GitHub — https://svgl.app/library/github_light.svg
