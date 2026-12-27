@@ -1,5 +1,5 @@
 const email = 'nodelaysoftware@gmail.com'
-const feedbackEndpoint = 'https://formsubmit.co/' + email
+const feedbackEndpoint = 'https://formsubmit.co/ajax/' + email
 const instagram = 'https://ig.me/m/nodelay.app'
 const limit = 600
 
@@ -15,12 +15,19 @@ const labels = {
     email: 'Öneriyi gönder',
     dm: 'Kopyala ve DM aç',
     copy: 'Metni kopyala',
-    note: 'Önerin FormSubmit üzerinden iletilir. Gönderim ekranı ayrı sekmede açılır.',
+    note: 'Önerini FormSubmit üzerinden NoDelay’e e-posta olarak iletiriz.',
     subject: 'NoDelay Playground önerisi',
     empty: 'Önce önerini yaz.',
     copied: 'Önerin kopyalandı.',
     dmCopied: 'Önerin kopyalandı. Instagram’da mesaja yapıştırabilirsin.',
-    sending: 'Gönderim doğrulaması açılıyor…',
+    sending: 'Önerin iletiliyor…',
+    accepted: 'Önerin gönderim servisine ulaştı. Teşekkürler!',
+    activation:
+      'E-posta kurulumu doğrulama bekliyor. İstersen önerini e-postayla iletebilirsin.',
+    failed: 'Gönderimi doğrulayamadık. Metnin burada duruyor.',
+    limited:
+      'Gönderim servisi şu anda yoğun. Daha sonra tekrar deneyebilir veya e-postayı kullanabilirsin.',
+    emailFallback: 'E-posta taslağı aç',
     manual: 'Metni aşağıdan seçip kopyalayabilirsin.',
     manualLabel: 'Kopyalanacak öneri metni',
   },
@@ -35,12 +42,18 @@ const labels = {
     email: 'Send suggestion',
     dm: 'Copy and open DM',
     copy: 'Copy suggestion',
-    note: 'Your suggestion goes to NoDelay through FormSubmit. The submission screen opens in a new tab.',
+    note: 'We use FormSubmit to email your suggestion to NoDelay.',
     subject: 'NoDelay Playground suggestion',
     empty: 'Write your suggestion first.',
     copied: 'Suggestion copied.',
     dmCopied: 'Suggestion copied. Paste it into your Instagram message.',
-    sending: 'Opening submission verification…',
+    sending: 'Submitting your suggestion…',
+    accepted: 'Your suggestion reached the submission service. Thank you!',
+    activation:
+      'Email setup needs verification. You can send your suggestion by email instead.',
+    failed: 'We couldn’t confirm submission. Your text is still here.',
+    limited: 'The submission service is busy. Try again later or use email.',
+    emailFallback: 'Open email draft',
     manual: 'Select and copy the text below.',
     manualLabel: 'Suggestion text to copy',
   },
@@ -60,9 +73,7 @@ function mountFeedback(section) {
         <h2 id="feedback-title">${t.title}</h2>
         <p>${t.intro}</p>
       </div>
-      <form class="fb-card" action="${feedbackEndpoint}" method="post" target="_blank" rel="noopener">
-        <input type="hidden" name="_subject" value="${t.subject}">
-        <input type="hidden" name="_url" value="https://hsnozgnn.github.io/nodelay-playground/#oneriler">
+      <form class="fb-card">
         <input type="text" name="_honey" tabindex="-1" hidden autocomplete="off">
         <h3>${t.formTitle}</h3>
         <fieldset>
@@ -93,6 +104,7 @@ function mountFeedback(section) {
           <button type="button" class="fb-copy">${t.copy}</button>
         </div>
         <p class="fb-status" role="status"></p>
+        <a class="fb-fallback" href="mailto:${email}" hidden>${t.emailFallback} <span aria-hidden="true">↗</span></a>
         <textarea class="fb-manual" aria-label="${t.manualLabel}" rows="3" readonly hidden></textarea>
       </form>
     </div>
@@ -102,6 +114,9 @@ function mountFeedback(section) {
   const count = section.querySelector('.fb-count')
   const status = section.querySelector('.fb-status')
   const manual = section.querySelector('.fb-manual')
+  const send = section.querySelector('.fb-email')
+  const fallback = section.querySelector('.fb-fallback')
+  let submitting = false
 
   function draft() {
     const suggestion = message.value.trim()
@@ -110,6 +125,8 @@ function mountFeedback(section) {
     const topic = form.elements.topic.value
     return {
       subject: t.subject + ' — ' + topic,
+      topic,
+      suggestion,
       body: t.category + ': ' + topic + '\n\n' + suggestion,
     }
   }
@@ -133,25 +150,88 @@ function mountFeedback(section) {
   message.addEventListener('input', () => {
     message.setCustomValidity('')
     count.textContent = message.value.length + ' / ' + limit
-    status.textContent = ''
+    if (!submitting) status.textContent = ''
+    fallback.hidden = true
     manual.hidden = true
   })
   form.addEventListener('change', (event) => {
     if (event.target.name === 'topic') {
-      status.textContent = ''
+      if (!submitting) status.textContent = ''
+      fallback.hidden = true
       manual.hidden = true
     }
   })
 
-  form.addEventListener('submit', (event) => {
+  function showFailure(text, value) {
+    status.textContent = text
+    const params = new URLSearchParams({
+      subject: value.subject,
+      body: value.body,
+    })
+    const address =
+      'mailto:' + email + '?' + params.toString().replaceAll('+', '%20')
+    if (address.length > 1800) showManual(value.body)
+    fallback.href = address.length <= 1800 ? address : 'mailto:' + email
+    fallback.hidden = false
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault()
+    if (submitting) return
     const value = draft()
-    if (!value) {
-      event.preventDefault()
-      return
-    }
-    form.elements._subject.value = value.subject
-    message.value = message.value.trim()
+    if (!value) return
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 10_000)
+    submitting = true
+    send.disabled = true
+    fallback.hidden = true
+    manual.hidden = true
     status.textContent = t.sending
+    try {
+      const result = await fetch(feedbackEndpoint, {
+        method: 'POST',
+        credentials: 'omit',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          _subject: value.subject,
+          _url: 'https://hsnozgnn.github.io/nodelay-playground/#oneriler',
+          _honey: form.elements._honey.value,
+          topic: value.topic,
+          suggestion: value.suggestion,
+        }),
+        signal: controller.signal,
+      })
+      if (result.status === 429) {
+        showFailure(t.limited, value)
+        return
+      }
+      const data = await result.json()
+      if (/activat|confirm|verif/i.test(String(data.message ?? ''))) {
+        showFailure(t.activation, value)
+        return
+      }
+      if (!result.ok || !(data.success === true || data.success === 'true')) {
+        showFailure(t.failed, value)
+        return
+      }
+      if (
+        message.value.trim() === value.suggestion &&
+        form.elements.topic.value === value.topic
+      ) {
+        message.value = ''
+        count.textContent = '0 / ' + limit
+      }
+      status.textContent = t.accepted
+    } catch {
+      showFailure(t.failed, value)
+    } finally {
+      clearTimeout(timeout)
+      submitting = false
+      send.disabled = false
+    }
   })
 
   section.querySelector('.fb-dm').addEventListener('click', (event) => {

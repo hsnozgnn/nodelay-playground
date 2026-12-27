@@ -135,7 +135,7 @@
 .fb-card textarea::placeholder {
   color: #a0a99c;
 }
-.fb-card textarea[hidden] {
+.fb-card :is(textarea, .fb-fallback)[hidden] {
   display: none;
 }
 .fb-actions {
@@ -170,6 +170,19 @@
 }
 .fb-email:hover {
   background: #e5fcb9;
+}
+.fb-email:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.fb-fallback {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--fb-lime);
+  text-decoration: underline;
+  font-size: 14px;
 }
 .fb-card .fb-dm {
   border: 1px solid #596555;
