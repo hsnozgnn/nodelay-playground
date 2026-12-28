@@ -8,6 +8,18 @@ const feedbackEndpoint =
 const instagram = 'https://ig.me/m/nodelay.app'
 const limit = 600
 
+// Stable Apps Script IDs keep submissions from older open tabs valid.
+const topics = [
+  { id: 0, tr: 'Yeni özellik', en: 'Feature idea' },
+  { id: 1, tr: 'Tasarım ve kullanım', en: 'Design and usability' },
+  { id: 2, tr: 'Hata bildirimi', en: 'Bug report' },
+  { id: 4, tr: 'Ses ve mikrofon', en: 'Audio and mic' },
+  { id: 5, tr: 'Ekran paylaşımı', en: 'Screen sharing' },
+  { id: 6, tr: 'Sohbet', en: 'Chat' },
+  { id: 7, tr: 'Performans', en: 'Performance' },
+  { id: 3, tr: 'Diğer', en: 'Other' },
+]
+
 const labels = {
   tr: {
     title: 'Bir fikrin <em>mi var?</em>',
@@ -41,7 +53,6 @@ const labels = {
     another: 'Yeni öneri yaz',
     close: 'Kapat',
     category: 'Konu',
-    topics: ['Yeni özellik', 'Tasarım ve kullanım', 'Hata bildirimi', 'Diğer'],
     message: 'Önerin',
     placeholder: 'Şöyle bir şey olsa kullanırdım…',
     email: 'Öneriyi gönder',
@@ -92,7 +103,6 @@ const labels = {
     another: 'New suggestion',
     close: 'Close',
     category: 'Topic',
-    topics: ['Feature idea', 'Design and usability', 'Bug report', 'Other'],
     message: 'Your suggestion',
     placeholder: 'I’d love it if…',
     email: 'Send suggestion',
@@ -135,12 +145,12 @@ function mountFeedback(section) {
         <fieldset>
           <legend>${t.category}</legend>
           <div class="fb-topics">
-            ${t.topics
+            ${topics
               .map(
-                (topic, index) => `
+                (topic) => `
               <label>
-                <input type="radio" name="topic" value="${index}" ${index === 0 ? 'checked' : ''}>
-                <span>${topic}</span>
+                <input type="radio" name="topic" value="${topic.id}" ${topic.id === 0 ? 'checked' : ''}>
+                <span>${topic[language]}</span>
               </label>`,
               )
               .join('')}
@@ -209,7 +219,8 @@ function mountFeedback(section) {
     if (!form.reportValidity()) return
     const author = form.elements.author.value.trim()
     const topicIndex = Number(form.elements.topic.value)
-    const topic = t.topics[topicIndex]
+    const topic = topics.find(({ id }) => id === topicIndex)?.[language]
+    if (!topic) return
     return {
       subject: t.subject + ' — ' + topic,
       topic,
