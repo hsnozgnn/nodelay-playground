@@ -32,6 +32,7 @@ export function setupReceipt(section, t, language) {
           <hr>
           <div class="fb-line"><span>${t.author}</span><bdi class="fb-from"></bdi></div>
           <div class="fb-line"><span>${t.category}</span><b class="fb-topic"></b></div>
+          <div class="fb-line"><span>${t.priority}</span><b class="fb-priority-value"></b></div>
           <p class="fb-excerpt" dir="auto"></p>
           <div class="fb-line fb-included"><span>${t.shot}</span><b>× 1</b></div>
           <hr>
@@ -127,6 +128,7 @@ export function setupReceipt(section, t, language) {
     ).format(new Date())
     dialog.querySelector('.fb-from').textContent = value.author || t.anonymous
     dialog.querySelector('.fb-topic').textContent = value.topic
+    dialog.querySelector('.fb-priority-value').textContent = value.priorityLabel
     dialog.querySelector('.fb-excerpt').textContent = value.suggestion
     dialog.querySelector('.fb-included').hidden = !value.file
     dialog.querySelector('.fb-ref').textContent = reference
